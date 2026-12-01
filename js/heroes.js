@@ -285,6 +285,16 @@ export const BALANCE = {
   moloch: { hp: 1.16, dmg: 1.26 }, brann: { hp: 1.12, dmg: 1.24 }, iris: { hp: 1.12, dmg: 1.18 }, maren: { hp: 1.14, dmg: 1.14 }, nir: { hp: 1.05, dmg: 1.22 },
   asha: { hp: 1.08, dmg: 1.08 }, dorn: { hp: 1.14, dmg: 1.08 },
   kael: { hp: 1.2, dmg: 1.3, heal: 1.3 }, zephyr: { hp: 1.2, dmg: 1.28 }, kaira: { hp: 1.3, dmg: 1.36 }, vesper: { hp: 0.88, heal: 0.62 }, mor: { hp: 0.88, dmg: 0.82 }, veronica: { hp: 1.15, dmg: 1.2 }, zeno: { hp: 0.92, dmg: 0.7 },
+  // v2.3
+  mir: { hp: 0.92, dmg: 0.84 }, selene: { hp: 0.9, dmg: 0.68 }, elise: { hp: 0.92, dmg: 0.8 }, zeno: { hp: 0.88, dmg: 0.64 }, grave: { hp: 0.96, dmg: 0.83 },
+  serenia: { hp: 0.92, dmg: 0.87 }, lumen: { hp: 0.85, dmg: 0.74 }, osel: { hp: 0.97, dmg: 0.93, heal: 0.93 }, nox: { hp: 0.97, dmg: 0.83 }, vesper: { hp: 0.83, dmg: 0.89, heal: 0.55 },
+  razel: { hp: 0.97, dmg: 0.95 }, nyx: { hp: 0.97, dmg: 0.95 }, koru: { hp: 0.97, dmg: 1.04 }, valok: { hp: 0.79, dmg: 0.76 }, talon: { hp: 0.94, dmg: 0.89 },
+  hyeon: { hp: 0.98, dmg: 1.01 }, thalia: { hp: 0.93, dmg: 0.88 }, moloch: { hp: 1.2, dmg: 1.33 }, mariette: { hp: 1.05, dmg: 1.23 }, garrick: { hp: 1.22, dmg: 1.23 },
+  sira: { hp: 1.07, dmg: 1.36 }, brann: { hp: 1.16, dmg: 1.32 }, iris: { hp: 1.19, dmg: 1.3 }, ulfric: { hp: 1.1, dmg: 1.07 }, karman: { hp: 1.01, dmg: 0.96 },
+  sien: { hp: 1.28, dmg: 1.25 }, aura: { hp: 1.18, dmg: 1.29 }, kael: { hp: 1.22, dmg: 1.34, heal: 1.3 }, nir: { hp: 1.1, dmg: 1.32 }, crow: { hp: 1.15, dmg: 1.3 },
+  jack: { hp: 1.08, dmg: 1.33 }, azrak: { hp: 1.14, dmg: 1.15 }, zephyr: { hp: 1.25, dmg: 1.35 }, igna: { hp: 0.97, dmg: 0.87 }, eris: { hp: 1.02, dmg: 1.03 },
+  belladonna: { hp: 0.98, dmg: 0.96 }, nocturne: { hp: 0.98, dmg: 0.96 }, mor: { hp: 0.85, dmg: 0.77 }, dorn: { hp: 1.17, dmg: 1.12 }, gorm: { hp: 1.02, dmg: 1.15 },
+  grom: { hp: 1.14, dmg: 1.16 }, asha: { hp: 1.11, dmg: 1.13 }, tyr: { hp: 1.03, dmg: 1.05 }, karnok: { hp: 1.02, dmg: 1.03 }, kaira: { hp: 1.34, dmg: 1.4 },
 };
 export const HEROES = [...BASE, ...NEW_HEROES, ...THIRD_HEROES, ...FOURTH_HEROES];
 for (const h of HEROES) { h.rarity = RARITY[h.id] || 4; h.starter = STARTERS.includes(h.id); h.el = HERO_EL[h.id] || 'fire';

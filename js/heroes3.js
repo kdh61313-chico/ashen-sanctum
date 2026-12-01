@@ -182,7 +182,7 @@ export const THIRD_HEROES = [
     ai: { range: 3.4, style: 'melee' },
     abilities: {
       lmb: { name: '폭풍 창', desc: '긴 창으로 멀리 찌른다.', kind: 'melee', cd: 0.75, range: 4.4, arc: 45, dmg: 44, icon: 'spear' },
-      q: { name: '바람 타기', desc: '솟구쳐 바람을 타고 활공한다.', kind: 'glide', cd: 8, up: 9, dur: 2.2, icon: 'wing', ai: { use: 'gap', min: 6, max: 16 } },
+      q: { name: '바람 타기', desc: '솟구쳐 바람을 타고 활공한다.', kind: 'glide', cd: 8, up: 9, dur: 2.2, icon: 'wing', ai: { use: 'escape' } },
       e: { name: '회오리 찌르기', desc: '주변을 휘감아 적을 띄워 올린다.', kind: 'aoe', at: 'self', cd: 8, r: 4.2, dmg: 45, knockup: 7, look: 'roar', icon: 'whirl', ai: { use: 'self', max: 4 } },
       x: { name: '천둥 질주', desc: '번개와 함께 멀리 돌격해 부딪힌 적을 날려 버리고 감전 지대를 남긴다.', kind: 'dash', dist: 22, dur: 0.5, invuln: true, dmg: 85, hitR: 2.0, knock: 12, trail: { r: 2, dur: 3, dps: 30, st: { slow: [0.4, 0.3] }, look: 'sparkpath' }, icon: 'bolt', ai: { use: 'gap', min: 5, max: 20 } },
     },
