@@ -35,7 +35,7 @@ const qsa = (s, r = document) => [...r.querySelectorAll(s)];
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
 const stars = (n) => '★'.repeat(n);
 
-const DEF_SET = { sens: 1, fov: 92, vol: 0.6, q: IS_TOUCH ? 'low' : 'high', name: '', hero: 'valok', diff: 1, map: 'random' };
+const DEF_SET = { sens: 1, fov: 92, vm: 0.85, vol: 0.6, q: IS_TOUCH ? 'low' : 'high', name: '', hero: 'valok', diff: 1, map: 'random' };
 function loadSettings() { try { return { ...DEF_SET, ...JSON.parse(localStorage.getItem('ashen.settings') || '{}') }; } catch (e) { return { ...DEF_SET }; } }
 function saveSettings(s) { try { localStorage.setItem('ashen.settings', JSON.stringify(s)); } catch (e) { } }
 const MAP_CHOICES = [{ id: 'random', name: '무작위', accent: '#c9a45c' }, ...MAPS];
@@ -132,7 +132,15 @@ class App {
     this.renderer.setSize(w, h, false);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h; this.camera.fov = this.settings.fov; this.camera.updateProjectionMatrix();
-    this.vmCam.aspect = w / h; this.vmCam.fov = w / h < 1.4 ? 80 : 72; this.vmCam.updateProjectionMatrix();
+    this.vmCam.aspect = w / h;
+    {
+      // weapon size: a wider weapon-camera lens makes the arms smaller; a lens shift keeps them in the lower-right corner
+      const vm = this.settings.vm ?? 0.85, base = w / h < 1.4 ? 80 : 72, ss = Math.max(0.55, vm || 1);
+      this.vmCam.fov = 2 * Math.atan(Math.tan(base * Math.PI / 360) / ss) * 180 / Math.PI;
+      if (ss < 1) this.vmCam.setViewOffset(w, h, -w * (1 - ss) * 0.24, -h * (1 - ss) * 0.34, w, h); else this.vmCam.clearViewOffset();
+      this.vmScene.visible = vm > 0;
+    }
+    this.vmCam.updateProjectionMatrix();
     this.stage.resize(w, h, this.pr || 1);
     this.fx?.setScale(h * (this.pr || 1), this.settings.fov);
     $('rotate').hidden = !(IS_TOUCH && h > w && this.state === 'game');
@@ -147,11 +155,12 @@ class App {
         if (['Space', 'Tab', 'KeyQ', 'KeyE', 'KeyX', 'KeyR'].includes(e.code)) e.preventDefault();
         if (!I.keys[e.code]) I.pressed.push(e.code);
         if (e.code === 'Tab') $('scoreboard').hidden = false;
+        if (e.code === 'KeyH') this.showSkillCard(true);
       }
       I.keys[e.code] = true;
     });
-    addEventListener('keyup', (e) => { I.keys[e.code] = false; if (e.code === 'Tab') $('scoreboard').hidden = true; });
-    addEventListener('blur', () => { I.keys = {}; I.mouse = [false, false, false]; $('scoreboard').hidden = true; });
+    addEventListener('keyup', (e) => { I.keys[e.code] = false; if (e.code === 'Tab') $('scoreboard').hidden = true; if (e.code === 'KeyH') this.showSkillCard(false); });
+    addEventListener('blur', () => { I.keys = {}; I.mouse = [false, false, false]; $('scoreboard').hidden = true; this.showSkillCard(false); });
     addEventListener('mousedown', (e) => { if (this.state === 'game' && I.locked && !IS_TOUCH) { I.mouse[e.button] = true; if (e.button === 0) I.pressedMouse = true; } });
     addEventListener('mouseup', (e) => { if (!IS_TOUCH) I.mouse[e.button] = false; });
     addEventListener('mousemove', (e) => { if (I.locked && !IS_TOUCH) { I.dx += e.movementX; I.dy += e.movementY; } });
@@ -164,7 +173,7 @@ class App {
         $('click-to-play').hidden = true;
       }
     });
-    $('gl').addEventListener('click', () => { if (this.state === 'game' && !I.locked && $('pause').hidden && $('results').hidden) this.lock(); });
+    $('gl').addEventListener('click', () => { if (this.state === 'game' && (!I.locked || !$('pause').hidden) && $('results').hidden && $('settings').hidden) { $('pause').hidden = true; this.lock(); } });
     $('click-to-play').addEventListener('click', () => this.lock());
     let dragging = false, lx = 0;
     for (const id of ['select', 'home', 'recruit']) $(id).addEventListener('pointerdown', (e) => { if (IS_TOUCH) return; if (e.target.closest('button, aside, footer, .lobby, .actions, nav, .banner, .pull')) return; dragging = true; lx = e.clientX; this.stage.drag = true; });
@@ -532,13 +541,7 @@ class App {
       <dt>이동속도</dt><dd>${bars(spLv)}<em>${h.speed.toFixed(1)}</em></dd>
       <dt>난이도</dt><dd>${bars(h.diff * 2 - 1)}<em>${['', '쉬움', '보통', '어려움'][h.diff]}</em></dd>
       ${lmb.ammo ? `<dt>탄창</dt><dd>${bars(Math.min(5, Math.ceil(lmb.ammo / 12)))}<em>${lmb.ammo}발</em></dd>` : ''}`;
-    $('sel-skills').innerHTML = SLOTS.map(s => {
-      const d = h.abilities[s];
-      const cd = s === 'x' ? '궁극기' : (s === 'lmb' ? (d.ammo ? `${d.ammo}발 · 재장전 ${d.reload}초` : '') : `${d.cd}초`);
-      const alt = d.form?.lmb || d.alt;
-      return `<li class="skill${s === 'x' ? ' skill--ult' : ''}"><div class="rune"><img src="${icon(d.icon, s === 'x' ? '#ffb08a' : '#efe0c0')}" alt=""><span class="rune__key">${SLOT_KEYS[s]}</span></div><div><div class="skill__name">${d.name}<span class="skill__cd">${cd}</span></div><div class="skill__desc">${d.desc}${alt ? `<br><i class="skill__alt">→ 좌클릭: ${alt.name}. ${alt.desc}</i>` : ''}</div></div></li>`;
-    }).join('');
-    if (h.passive) $('sel-skills').insertAdjacentHTML('afterbegin', `<li class="skill skill--passive"><div class="rune rune--passive"><img src="assets/el-${h.el}.svg" alt=""><span class="rune__key">패시브</span></div><div><div class="skill__name">${h.passive.name}${h.passive.res ? `<span class="skill__cd" style="color:${h.passive.res.color}">${h.passive.res.name}</span>` : ''}</div><div class="skill__desc">${h.passive.desc}</div></div></li>`);
+    $('sel-skills').innerHTML = this.skillListHtml(h);
     this.stage.setHero(h, sound, this.profile.skinOf(id));
     this.renderSelSkins(id);
     if (sound) this.audio.play('select');
@@ -836,10 +839,11 @@ class App {
     $('in-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') this.joinRoom(); });
     const rng = (id, key, out, fmt) => {
       const el = $(id); el.value = S[key]; $(out).textContent = fmt(S[key]);
-      el.addEventListener('input', () => { S[key] = +el.value; $(out).textContent = fmt(S[key]); saveSettings(S); if (key === 'vol') this.audio.setVolume(S.vol); if (key === 'fov') this.resize(); });
+      el.addEventListener('input', () => { S[key] = +el.value; $(out).textContent = fmt(S[key]); saveSettings(S); if (key === 'vol') this.audio.setVolume(S.vol); if (key === 'fov' || key === 'vm') this.resize(); });
     };
     rng('set-sens', 'sens', 'out-sens', v => (+v).toFixed(2));
     rng('set-fov', 'fov', 'out-fov', v => v + '°');
+    rng('set-vm', 'vm', 'out-vm', v => v > 0 ? Math.round(v * 100) + '%' : '숨김');
     rng('set-vol', 'vol', 'out-vol', v => Math.round(v * 100) + '%');
     $('btn-settings').addEventListener('click', () => $('settings').hidden = false);
     $('btn-settings-close').addEventListener('click', () => { $('settings').hidden = true; });
@@ -865,7 +869,7 @@ class App {
     $('btn-help-el').addEventListener('click', () => { $('help').hidden = true; this.openElChart(); });
     $('btn-elchart-close').addEventListener('click', () => $('elchart').hidden = true);
     $('sel-elbox').addEventListener('click', (e) => { if (e.target.closest('[data-elchart]')) this.openElChart(); });
-    $('btn-resume').addEventListener('click', () => { $('pause').hidden = true; this.lock(); });
+    $('btn-resume').addEventListener('click', () => this.closePause());
     $('btn-pause-settings').addEventListener('click', () => { $('settings').hidden = false; });
     $('btn-pause-hero').addEventListener('click', () => { $('pause').hidden = true; this.openTrainingSwap(); });
     $('btn-quit').addEventListener('click', () => { $('pause').hidden = true; this.quitToMenu(); });
@@ -884,11 +888,37 @@ class App {
     clearTimeout(this.toastT); this.toastT = setTimeout(() => t.hidden = true, ms);
   }
 
+  // the hero's passive and four skills, as list items (dossier, in-game menu, hold-H card)
+  skillListHtml(h) {
+    let html = SLOTS.map(s => {
+      const d = h.abilities[s];
+      const cd = s === 'x' ? '궁극기' : (s === 'lmb' ? (d.ammo ? `${d.ammo}발 · 재장전 ${d.reload}초` : '') : `${d.cd}초`);
+      const alt = d.form?.lmb || d.alt;
+      return `<li class="skill${s === 'x' ? ' skill--ult' : ''}"><div class="rune"><img src="${icon(d.icon, s === 'x' ? '#ffb08a' : '#efe0c0')}" alt=""><span class="rune__key">${SLOT_KEYS[s]}</span></div><div><div class="skill__name">${d.name}<span class="skill__cd">${cd}</span></div><div class="skill__desc">${d.desc}${alt ? `<br><i class="skill__alt">→ 좌클릭: ${alt.name}. ${alt.desc}</i>` : ''}</div></div></li>`;
+    }).join('');
+    if (h.passive) html = `<li class="skill skill--passive"><div class="rune rune--passive"><img src="assets/el-${h.el}.svg" alt=""><span class="rune__key">패시브</span></div><div><div class="skill__name">${h.passive.name}${h.passive.res ? `<span class="skill__cd" style="color:${h.passive.res.color}">${h.passive.res.name}</span>` : ''}</div><div class="skill__desc">${h.passive.desc}</div></div></li>` + html;
+    return html;
+  }
+
   openPause() {
     if (this.state !== 'game') return;
     if (IS_TOUCH) this.input.locked = false;
+    this.input.keys = {}; this.input.mouse = [false, false, false];
+    const h = this.game?.hero;
+    if (h) {
+      const E = ELEMENTS[h.el];
+      $('pause-info').innerHTML = `<header class="pause__hero"><img src="${this.portraits[h.id] || ''}" alt=""><div><b>${esc(h.name)}</b><span>${esc(h.title)}</span><small>${'★'.repeat(h.rarity || 4)}${E ? ` · <i style="color:${E.color}">${E.name}</i> — ${E.desc}` : ''}</small></div></header><ul class="skills">${this.skillListHtml(h)}</ul>`;
+    }
     $('pause').hidden = false;
     $('btn-pause-hero').hidden = !this.game?.training;
+  }
+  closePause(lock = true) { $('pause').hidden = true; if (lock) this.lock(); }
+  // hold H in a match: a compact card of the hero's skills over the game
+  showSkillCard(on) {
+    const c = $('skillcard'), h = this.game?.hero;
+    if (!on || !h) { c.hidden = true; return; }
+    if (c.dataset.hero !== h.id) { c.innerHTML = `<p class="skillcard__h">${esc(h.name)} · 스킬 <small>H에서 손을 떼면 닫혀요</small></p><ul class="skills">${this.skillListHtml(h)}</ul>`; c.dataset.hero = h.id; }
+    c.hidden = false;
   }
 
   // ---------------- game start ----------------

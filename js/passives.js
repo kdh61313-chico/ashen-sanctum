@@ -315,6 +315,25 @@ export const PASSIVES = {
     kill(S, p) { S.heal(p, p, p.maxHp * 0.2); S.gain(p, 1); S.ev({ t: 'fx', fx: 'burst', pos: [...p.pos], color: '#9a5aff' }); },
     out(S, p) { return 1 + (p.rs || 0) * 0.04; },
   },
+  raena: {
+    name: '사냥 본능', desc: '체력이 절반 아래인 적에게 주는 피해가 15% 늘어난다. 적을 쓰러뜨리면 덩굴 도약이 바로 준비되고 1초 동안 보이지 않는다.',
+    out(S, p, t) { return t && t.hp < t.maxHp * 0.5 ? 1.15 : 1; },
+    kill(S, p) { if (p.cds) p.cds.q = 0; S.addSt(p, 'invis', 1); S.ev({ t: 'fx', fx: 'burst', pos: [...p.pos], color: '#7be06a' }); },
+  },
+  hadel: {
+    name: '종소리', desc: '종망치를 세 번 적중시키면 종이 울려 주변 6m 안의 아군을 15 치유하고, 맞은 적 주변에 피해 20을 준다.',
+    res: { max: 3, name: '울림', color: '#ffd27a' },
+    hit(S, p, t, dmg, o) {
+      if (o.slot !== 'lmb') return;
+      S.gain(p, 1);
+      if ((p.rs || 0) >= 3) {
+        p.rs = 0;
+        for (const a of S.alliesOf(p)) if (Math.hypot(a.pos[0] - p.pos[0], a.pos[2] - p.pos[2]) <= 6) S.heal(p, a, 15);
+        S.aoeAt(p, [...t.pos], 2.5, 20, { noLos: true });
+        S.ev({ t: 'fx', fx: 'burst', pos: S.chest(t), color: '#ffd27a' });
+      }
+    },
+  },
   mir: {
     name: '질풍', desc: '같은 적을 번개 화살로 3초 안에 세 번 맞히면 그 자리에 벼락이 떨어져 추가 피해 30을 준다.',
     hit(S, p, t, dmg, o) {

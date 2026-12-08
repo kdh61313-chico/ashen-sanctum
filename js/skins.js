@@ -103,6 +103,8 @@ const DEFS = {
   karnok: [['산호 심연', 3, 175, 'noir', 170, ['crown', 'tail']], ['공허왕', 5, 275, 'noir', 285, ['crown', 'horns', 'shards'], { motes: 'shard', flame: '#9a5aff' }]],
   mir: [['여름 소나기', 2, 150, 'pastel', 140, ['hood', 'scarf']], ['홍뢰 사냥꾼', 4, 350, 'noir', 0, ['plume', 'energywings', 'quiver'], { motes: 'spark' }]],
   osel: [['가을 정원', 2, 25, 'earth', 35, ['flowers', 'hood']], ['세계수의 싹', 4, 110, 'royal', 90, ['antlers', 'flowers', 'orbs'], { motes: 'wisp' }]],
+  raena: [['재의 숲 추적자', 4, 30, 'noir', 25, ['mask', 'tail', 'quiver'], { motes: 'ember', flame: '#ff8a3a' }], ['달빛 흑표', 5, 250, 'noir', 200, ['crown', 'tail', 'energywings'], { motes: 'wisp', flame: '#9fe0ff' }]],
+  hadel: [['산사의 새벽', 2, 30, 'earth', 45, ['hood', 'lantern']], ['은종 대주교', 4, 210, 'bone', 200, ['halo', 'mantle', 'orbs'], { motes: 'star' }]],
 };
 
 export const SKINS = [];

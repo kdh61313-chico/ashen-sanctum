@@ -626,8 +626,12 @@ export class ViewModel {
       const c = clamp01(s.charge || 0);
       this.charge += (c - this.charge) * Math.min(1, dt * 18);
       const rel = this.release < 0.3 ? 1 - ease(this.release / 0.3) : 0;
-      pose.h.set(-0.1 + this.charge * 0.05, -0.15 + this.charge * 0.05, -0.6);
-      pose.q.setFromEuler(new THREE.Euler(0.32 - this.charge * 0.14, Math.PI / 2 - 0.06, 0.04 + this.charge * 0.04, 'YXZ'));
+      // held low on the left and canted, so the bow frames the crosshair instead of covering it;
+      // drawing brings it up and straightens it
+      const ch = this.charge;
+      pose.h.set(-0.3 + ch * 0.16, -0.26 + ch * 0.12, -0.62 + ch * 0.02);
+      pose.q.setFromEuler(new THREE.Euler(0.32 - ch * 0.14, Math.PI / 2 - 0.06, 0.04 + ch * 0.04, 'YXZ'));
+      pose.q.premultiply(_q.setFromEuler(new THREE.Euler(0, 0, 0.75 - ch * 0.5)));
       const sxp = this.stringX0 - this.charge * 0.36 * (1 / (this.L.scale || 1)) * 0.75;
       const snap = this.release < 0.12 ? Math.sin(this.release * 80) * 0.03 * (1 - this.release / 0.12) : 0;
       if (this.string) { this.string.position.x = sxp + snap; this.string.scale.y = 1; }

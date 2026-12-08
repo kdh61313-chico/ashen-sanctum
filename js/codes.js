@@ -1,16 +1,17 @@
-// Coupon codes. Every update adds a few; each works once per save.
+// Coupon codes. Every update adds a few; each works once per save and lasts one week from its update.
 // Codes are matched case-insensitively and ignore spaces and dashes.
 export const COUPONS = [
-  { code: 'STORY20', ver: '2.0', until: '2027-04-30', reward: { crystals: 3000, permits: 5 }, label: '2.0 업데이트 기념' },
-  { code: 'NARHEL', ver: '2.0', until: '2027-04-30', reward: { crystals: 2000, essence: 150, tome: 6 }, label: '별의 왕국' },
-  { code: 'BALANCE23', ver: '2.3', until: '2027-04-30', reward: { crystals: 1500, skinTix: 3 }, label: '2.3 밸런스 조정' },
-  { code: 'PATCH22', ver: '2.2', until: '2027-04-30', reward: { crystals: 2000, skinTix: 5 }, label: '2.2 업데이트' },
-  { code: 'FALLINGSTAR', ver: '2.1', until: '2027-04-30', reward: { skinTix: 10, permits: 5 }, label: '별이 떨어지는 밤' },
-  { code: 'SKIN128', ver: '2.0', until: '2027-04-30', reward: { skinTix: 10, shards: 120 }, label: '장식의 회랑 개장' },
-  { code: 'SEEDOFHOPE', ver: '2.0', until: '2027-04-30', reward: { permits: 5, seal: 8 }, label: '심연에서도 자라는 씨앗' },
-  { code: 'ASHEN19', ver: '1.9', until: '2027-03-31', reward: { crystals: 3000, permits: 5 }, label: '1.9 업데이트 기념' },
-  { code: 'SANCTUM2026', ver: '1.9', until: '2027-03-31', reward: { crystals: 1500, essence: 120, tome: 5 }, label: '성역 개방 감사' },
-  { code: 'TYPECHART', ver: '1.9', until: '2027-03-31', reward: { permits: 3, seal: 6 }, label: '속성 상성 추가 기념' },
+  { code: 'NEWBLOOD24', ver: '2.4', until: '2026-12-15', reward: { crystals: 2000, permits: 5, skinTix: 3 }, label: '2.4 새 영웅 출시' },
+  { code: 'STORY20', ver: '2.0', until: '2026-12-15', reward: { crystals: 3000, permits: 5 }, label: '2.0 업데이트 기념' },
+  { code: 'NARHEL', ver: '2.0', until: '2026-12-15', reward: { crystals: 2000, essence: 150, tome: 6 }, label: '별의 왕국' },
+  { code: 'BALANCE23', ver: '2.3', until: '2026-12-15', reward: { crystals: 1500, skinTix: 3 }, label: '2.3 밸런스 조정' },
+  { code: 'PATCH22', ver: '2.2', until: '2026-12-15', reward: { crystals: 2000, skinTix: 5 }, label: '2.2 업데이트' },
+  { code: 'FALLINGSTAR', ver: '2.1', until: '2026-12-15', reward: { skinTix: 10, permits: 5 }, label: '별이 떨어지는 밤' },
+  { code: 'SKIN128', ver: '2.0', until: '2026-12-15', reward: { skinTix: 10, shards: 120 }, label: '장식의 회랑 개장' },
+  { code: 'SEEDOFHOPE', ver: '2.0', until: '2026-12-15', reward: { permits: 5, seal: 8 }, label: '심연에서도 자라는 씨앗' },
+  { code: 'ASHEN19', ver: '1.9', until: '2026-12-15', reward: { crystals: 3000, permits: 5 }, label: '1.9 업데이트 기념' },
+  { code: 'SANCTUM2026', ver: '1.9', until: '2026-12-15', reward: { crystals: 1500, essence: 120, tome: 5 }, label: '성역 개방 감사' },
+  { code: 'TYPECHART', ver: '1.9', until: '2026-12-15', reward: { permits: 3, seal: 6 }, label: '속성 상성 추가 기념' },
 ];
 
 export const normCode = (s) => String(s || '').toUpperCase().replace(/[\s\-_]/g, '');

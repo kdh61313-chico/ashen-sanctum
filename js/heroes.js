@@ -15,12 +15,13 @@ export const ROLES = {
 import { NEW_HEROES, RARITY, STARTERS } from './heroes2.js';
 import { THIRD_HEROES, THIRD_RARITY } from './heroes3.js';
 import { FOURTH_HEROES, FOURTH_RARITY, FOURTH_EL } from './heroes4.js';
+import { FIFTH_HEROES, FIFTH_RARITY, FIFTH_EL } from './heroes5.js';
 import { HERO_EL } from './elements.js';
 import { KITS } from './kits.js';
 import { BOSSES } from './bosses.js';
 import { PASSIVES } from './passives.js';
-Object.assign(RARITY, THIRD_RARITY, FOURTH_RARITY);
-Object.assign(HERO_EL, FOURTH_EL);
+Object.assign(RARITY, THIRD_RARITY, FOURTH_RARITY, FIFTH_RARITY);
+Object.assign(HERO_EL, FOURTH_EL, FIFTH_EL);
 export { RARITY, STARTERS };
 
 const BASE = [
@@ -295,8 +296,15 @@ export const BALANCE = {
   jack: { hp: 1.08, dmg: 1.33 }, azrak: { hp: 1.14, dmg: 1.15 }, zephyr: { hp: 1.25, dmg: 1.35 }, igna: { hp: 0.97, dmg: 0.87 }, eris: { hp: 1.02, dmg: 1.03 },
   belladonna: { hp: 0.98, dmg: 0.96 }, nocturne: { hp: 0.98, dmg: 0.96 }, mor: { hp: 0.85, dmg: 0.77 }, dorn: { hp: 1.17, dmg: 1.12 }, gorm: { hp: 1.02, dmg: 1.15 },
   grom: { hp: 1.14, dmg: 1.16 }, asha: { hp: 1.11, dmg: 1.13 }, tyr: { hp: 1.03, dmg: 1.05 }, karnok: { hp: 1.02, dmg: 1.03 }, kaira: { hp: 1.34, dmg: 1.4 },
+  // v2.4
+  selene: { hp: 0.86, dmg: 0.63 }, serenia: { hp: 0.89, dmg: 0.82 }, vesper: { hp: 0.81, dmg: 0.85, heal: 0.51 }, celes: { hp: 0.97, dmg: 0.94 }, thalia: { hp: 0.91, dmg: 0.84 },
+  zeno: { hp: 0.86, dmg: 0.61 }, asha: { hp: 1.15, dmg: 1.22 }, kaira: { hp: 1.37, dmg: 1.47 }, bark: { hp: 1.02, dmg: 1.13 }, grom: { hp: 1.17, dmg: 1.22 },
+  gorm: { hp: 1.05, dmg: 1.21 }, pell: { hp: 1.15, dmg: 1.12 }, moloch: { hp: 1.23, dmg: 1.4 }, jack: { hp: 1.1, dmg: 1.38 }, iris: { hp: 1.21, dmg: 1.35 },
+  zephyr: { hp: 1.28, dmg: 1.42 }, helga: { hp: 1.08, dmg: 1.09 },
+  mir: { hp: 0.9, dmg: 0.8 }, igna: { hp: 0.95, dmg: 0.83 }, orin: { hp: 0.98, dmg: 0.88 }, rowan: { hp: 0.98, dmg: 0.9 }, sira: { hp: 1.1, dmg: 1.44 },
+  mariette: { hp: 1.07, dmg: 1.28 }, tyr: { hp: 1.06, dmg: 1.1 }, crow: { hp: 1.17, dmg: 1.35 }, grom: { hp: 1.2, dmg: 1.28 },
 };
-export const HEROES = [...BASE, ...NEW_HEROES, ...THIRD_HEROES, ...FOURTH_HEROES];
+export const HEROES = [...BASE, ...NEW_HEROES, ...THIRD_HEROES, ...FOURTH_HEROES, ...FIFTH_HEROES];
 for (const h of HEROES) { h.rarity = RARITY[h.id] || 4; h.starter = STARTERS.includes(h.id); h.el = HERO_EL[h.id] || 'fire';
   if (KITS[h.id]) h.abilities = { ...h.abilities, ...KITS[h.id] };
   const B = BALANCE[h.id];

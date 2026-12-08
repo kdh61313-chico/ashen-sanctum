@@ -46,7 +46,7 @@ export const ACHIEVEMENTS = [
   { id: 'a_kill500', name: '전장의 망령', desc: '적 500명 처치', stat: 'kill', goal: 500, reward: { permits: 3 } },
   { id: 'a_hero10', name: '모여드는 영웅들', desc: '영웅 10명 보유', stat: 'owned', goal: 10, reward: { crystals: 600 } },
   { id: 'a_hero25', name: '성역의 군단', desc: '영웅 25명 보유', stat: 'owned', goal: 25, reward: { permits: 2 } },
-  { id: 'a_hero60', name: '모든 이름을 부르다', desc: '영웅 64명 모두 보유', stat: 'owned', goal: 64, reward: { permits: 10 } },
+  { id: 'a_hero60', name: '모든 이름을 부르다', desc: '영웅 66명 모두 보유', stat: 'owned', goal: 66, reward: { permits: 10 } },
   { id: 'a_six', name: '별의 계시', desc: '★6 영웅 얻기', stat: 'six', goal: 1, reward: { crystals: 750 } },
   { id: 'a_allel', name: '여섯 원소', desc: '모든 속성의 영웅을 하나씩 보유', stat: 'elements', goal: 6, reward: { permits: 1 } },
   { id: 'a_lv10', name: '숙련된 지휘관', desc: '레벨 10 달성', stat: 'level', goal: 10, reward: { permits: 2 } },
@@ -338,6 +338,8 @@ export class Profile {
   banner() {
     const day = Math.floor(Date.now() / 86400000);
     const six = HEROES.filter(h => h.rarity === 6), five = HEROES.filter(h => h.rarity === 5);
+    // launch week: the new heroes are featured
+    if (Date.now() < Date.parse('2026-12-16T00:00:00+09:00')) return { six: 'raena', five: ['hadel', five[(day * 3) % five.length].id === 'hadel' ? five[(day * 3 + 7) % five.length].id : five[(day * 3) % five.length].id] };
     return { six: six[day % six.length].id, five: [five[(day * 3) % five.length].id, five[(day * 3 + 7) % five.length].id] };
   }
 

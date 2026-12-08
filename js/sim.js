@@ -783,7 +783,7 @@ export class Sim {
     this.projs.push({ id: nextEnt++, slot: this._slot, owner: p.id, team: p.team, def, look: def.look, pos: [...start], vel: [d[0] * speed, d[1] * speed, d[2] * speed], life: def.life, dmg, hit: new Set(), t: 0, ret: false, bounces: def.bounce || 0, speed });
   }
 
-  heal(src, tgt, amt, silent = false) {
+  heal(src, tgt, amt, silent = false, noUlt = false) {
     if (!tgt.alive) return;
     if (src && src.def.el === 'holy') amt *= 1.2;
     if (src?.pas?.healOut) amt *= src.pas.healOut(this, src, tgt, amt) ?? 1;
@@ -792,7 +792,7 @@ export class Sim {
     const real = Math.min(tgt.maxHp - tgt.hp, amt);
     if (real <= 0) return;
     tgt.hp += real;
-    if (src) { src.stats.heal += real; if (src !== tgt || !silent) src.ult = Math.min(ULT_COST, src.ult + real / 4); }
+    if (src) { src.stats.heal += real; if (!noUlt && (src !== tgt || !silent)) src.ult = Math.min(ULT_COST, src.ult + real / 4); }
     if (!silent || real > 8) this.ev({ t: 'heal', id: tgt.id, a: Math.round(real), pos: this.chest(tgt) });
   }
 
@@ -1168,7 +1168,8 @@ export class Sim {
             }
             if (def.st) this.applySt(o, def.st);
           } else {
-            if (def.hps) this.heal(src, o, def.hps * 0.25, true);
+            // healing from an ultimate's zone does not charge the next ultimate
+            if (def.hps) this.heal(src, o, def.hps * 0.25, true, z.slot === 'x');
             if (def.allySt) this.applySt(o, def.allySt);
           }
         }
@@ -1231,15 +1232,18 @@ export class Sim {
   }
 
   // ---------- network snapshot ----------
-  snapshot() {
-    const r2 = (v) => Math.round(v * 100) / 100;
+  // full = also send the slow-changing fields (scoreboard stats, max HP); the host does that every 4th snapshot
+  snapshot(full = true) {
+    const r2 = (v) => Math.round(v * 100) / 100, r1 = (v) => Math.round(v * 10) / 10;
     const ps = [];
     for (const p of this.players.values()) {
       const st = {};
-      for (const k in p.st) st[k] = [r2(p.st[k].t), r2(p.st[k].v || 0)];
-      ps.push([p.id, r2(p.pos[0]), r2(p.pos[1]), r2(p.pos[2]), r2(p.yaw), r2(p.pitch), Math.ceil(p.hp), p.alive ? 1 : 0,
-        Math.floor(p.ult), Math.ceil(p.shield), st, r2(p.cds.lmb), r2(p.cds.q), r2(p.cds.e), r2(p.vel[0]), r2(p.vel[2]), p.onGround ? 1 : 0,
-        p.stats.k, p.stats.d, Math.round(p.stats.dmg), Math.round(p.stats.heal), p.maxHp, p.ammo, r2(p.reloadT), Math.round(p.rs || 0), p.fm || '', p.sn || '', p.channel ? 1 : 0]);
+      for (const k in p.st) st[k] = [r1(p.st[k].t), r2(p.st[k].v || 0)];
+      const row = [p.id, r2(p.pos[0]), r2(p.pos[1]), r2(p.pos[2]), r2(p.yaw), r2(p.pitch), Math.ceil(p.hp), p.alive ? 1 : 0,
+        Math.floor(p.ult), Math.ceil(p.shield), st, r1(p.cds.lmb), r1(p.cds.q), r1(p.cds.e), r2(p.vel[0]), r2(p.vel[2]), p.onGround ? 1 : 0,
+        p.ammo, r1(p.reloadT), Math.round(p.rs || 0), p.fm || '', p.sn || '', p.channel ? 1 : 0];
+      if (full) row.push(p.stats.k, p.stats.d, Math.round(p.stats.dmg), Math.round(p.stats.heal), p.maxHp);
+      ps.push(row);
     }
     return {
       t: 's', tm: r2(this.now), ph: this.phase, pt: r2(this.phaseT), rd: this.round, sc: this.score,

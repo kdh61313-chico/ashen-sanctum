@@ -102,7 +102,8 @@ export class Game {
       v.pos = [a[1], a[2], a[3]]; v.rt = this.clock; v.yaw = a[4]; v.pitch = a[5]; v.hp = a[6]; v.alive = !!a[7]; v.ult = a[8]; v.shield = a[9];
       const st = {}; for (const k in a[10]) st[k] = { t: a[10][k][0], v: a[10][k][1] }; v.st = st;
       v.cds = { lmb: a[11], q: a[12], e: a[13] }; v.vel = [a[14], 0, a[15]]; v.onGround = !!a[16];
-      v.stats = { k: a[17], d: a[18], dmg: a[19], heal: a[20] }; v.maxHp = a[21]; v.ammo = a[22]; v.reloadT = a[23]; v.rs = a[24]; v.fm = a[25]; v.sn = a[26]; v.channel = a[27];
+      v.ammo = a[17]; v.reloadT = a[18]; v.rs = a[19]; v.fm = a[20]; v.sn = a[21]; v.channel = a[22];
+      if (a.length > 23) { v.stats = { k: a[23], d: a[24], dmg: a[25], heal: a[26] }; v.maxHp = a[27]; } else { v.stats = v.stats || { k: 0, d: 0, dmg: 0, heal: 0 }; v.maxHp = v.maxHp || HERO_MAP[v.hero]?.hp || 100; }
       const r = this.roster.get(id); if (r) { v.team = r.team; v.hero = r.hero; v.name = r.name; v.isBot = r.isBot; }
     }
     const now = this.clock;
@@ -556,10 +557,15 @@ export class Game {
     this.acc += Math.min(dt, 0.5);
     while (this.acc >= 1 / 60) { this.sim.step(1 / 60); this.acc -= 1 / 60; }
     const evs = this.sim.drain();
-    const out = evs.filter(e => e.t !== 'roster');
-    if (out.length) this.net.broadcast({ t: 'ev', list: out });
+    for (const e of evs) if (e.t !== 'roster') (this.evBuf || (this.evBuf = [])).push(e);
+    this.flushEvents();
     if (evs.some(e => e.t === 'roster')) this.net.broadcast({ t: 'roster', list: this.sim.roster() });
-    const snap = this.sim.snapshot(); snap.n = this.snapSeq = (this.snapSeq || 0) + 1;
+    this.sendSnapshot();
+  }
+  flushEvents() { if (this.evBuf?.length) { this.net.broadcast({ t: 'ev', list: this.evBuf }); this.evBuf = []; } }
+  sendSnapshot() {
+    const n = this.snapSeq = (this.snapSeq || 0) + 1;
+    const snap = this.sim.snapshot(n % 4 === 1); snap.n = n;
     this.net.broadcastFast ? this.net.broadcastFast(snap) : this.net.broadcast(snap);
   }
 
@@ -629,11 +635,13 @@ export class Game {
       const evs = this.sim.drain();
       for (const e of evs) this.handleEvent(e);
       if (this.role === 'host') {
-        const out = evs.filter(e => e.t !== 'roster');
-        if (out.length) this.net.broadcast({ t: 'ev', list: out });
-        if (evs.some(e => e.t === 'roster')) this.net.broadcast({ t: 'roster', list: this.sim.roster() });
+        // events go out in batches about 30 times a second instead of every frame
+        for (const e of evs) if (e.t !== 'roster') (this.evBuf || (this.evBuf = [])).push(e);
+        if (evs.some(e => e.t === 'roster')) { this.flushEvents(); this.net.broadcast({ t: 'roster', list: this.sim.roster() }); }
+        this.evT = (this.evT || 0) + dt;
+        if (this.evT >= 1 / 30) { this.evT = 0; this.flushEvents(); }
         this.snapT += dt;
-        if (this.snapT >= 0.05) { this.snapT = 0; const snap = this.sim.snapshot(); snap.n = this.snapSeq = (this.snapSeq || 0) + 1; this.net.broadcastFast ? this.net.broadcastFast(snap) : this.net.broadcast(snap); }
+        if (this.snapT >= 0.05) { this.snapT = 0; this.sendSnapshot(); }
       }
       this.syncFromSim();
     } else {

@@ -287,6 +287,7 @@
     <h2 class="modal__title">설정</h2>
     <label class="field field--range"><span>시점 감도</span><input type="range" id="set-sens" min="0.2" max="3" step="0.05"><output id="out-sens"></output></label>
     <label class="field field--range"><span>시야각</span><input type="range" id="set-fov" min="70" max="110" step="1"><output id="out-fov"></output></label>
+    <label class="field field--range"><span>무기 크기</span><input type="range" id="set-vm" min="0" max="1.1" step="0.05"><output id="out-vm"></output></label>
     <label class="field field--range"><span>음량</span><input type="range" id="set-vol" min="0" max="1" step="0.05"><output id="out-vol"></output></label>
     <div class="field"><span>그래픽</span><div class="seg seg--sm" id="set-q"><button data-q="low">낮음</button><button data-q="medium">보통</button><button data-q="high">높음</button></div></div>
     <div class="savebox codebox">
@@ -434,6 +435,7 @@
   </div>
   <div class="ammo" id="ammo" hidden><b id="ammo-num">12</b><span id="ammo-max">/ 12</span><em id="ammo-reload">재장전 중</em></div>
   <div class="abilities" id="abilities"></div>
+  <div class="ab-hint"><kbd>H</kbd> 스킬 설명 <kbd>Esc</kbd> 메뉴·마우스 풀기</div>
   <div class="train-tip" id="train-tip" hidden>훈련장 · 허수아비는 3초 동안 맞지 않으면 회복해요 · <kbd>Esc</kbd>에서 영웅 바꾸기</div>
 
   <div class="touch" id="touch" hidden>
@@ -454,9 +456,10 @@
   <table><thead><tr><th>영웅</th><th>이름</th><th>처치</th><th>죽음</th><th>피해</th><th>치유</th></tr></thead><tbody id="board-body"></tbody></table>
 </section>
 
-<section id="pause" class="modal" hidden>
-  <div class="modal__card">
-    <h2 class="modal__title">일시 정지</h2>
+<section id="pause" class="pause" hidden>
+  <div class="pause__side">
+    <h2 class="pause__title">메뉴</h2>
+    <p class="pause__hint">마우스가 풀렸어요. 경기는 계속 진행돼요. 화면 가운데를 누르면 다시 조작해요.</p>
     <div class="pause__btns">
       <button class="btn btn--ember" id="btn-resume"><span class="btn__k">계속하기</span></button>
       <button class="btn btn--ghost" id="btn-pause-hero" hidden><span class="btn__k">영웅 바꾸기</span></button>
@@ -464,7 +467,10 @@
       <button class="btn btn--ghost" id="btn-quit"><span class="btn__k">홈으로 나가기</span></button>
     </div>
   </div>
+  <div class="pause__info" id="pause-info"></div>
 </section>
+
+<section id="skillcard" class="skillcard" hidden></section>
 
 <section id="results" class="results" hidden>
   <div class="results__title" id="res-title">승리</div>
